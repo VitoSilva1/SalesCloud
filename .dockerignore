@@ -1,0 +1,10 @@
+.git
+.github
+*.log
+**/target
+**/.mvn/wrapper/maven-wrapper.jar
+README.md
+docs
+serverless
+Dockerfile*
+.dockerignore

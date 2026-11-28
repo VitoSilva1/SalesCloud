@@ -1,0 +1,74 @@
+services:
+  service-registry:
+    image: ${ECR_REGISTRY:-local}/salescloud-service-registry:${IMAGE_TAG:-latest}
+    networks: [salescloud]
+    ports: ["8761:8761"]
+    deploy:
+      replicas: 1
+      restart_policy: {condition: on-failure, delay: 5s, max_attempts: 3}
+      update_config: {parallelism: 1, order: start-first, failure_action: rollback}
+
+  auth-service:
+    image: ${ECR_REGISTRY:-local}/salescloud-auth-service:${IMAGE_TAG:-latest}
+    networks: [salescloud]
+    environment:
+      DB_URL: ${AUTH_DB_URL:?AUTH_DB_URL is required}
+      DB_USERNAME: ${DB_USERNAME:-postgres}
+      DB_PASSWORD_FILE: /run/secrets/db_password
+      EUREKA_URL: http://service-registry:8761/eureka/
+    secrets: [db_password]
+    deploy:
+      replicas: ${AUTH_REPLICAS:-2}
+      restart_policy: {condition: on-failure, delay: 5s, max_attempts: 3}
+      update_config: {parallelism: 1, order: start-first, failure_action: rollback}
+
+  product-service:
+    image: ${ECR_REGISTRY:-local}/salescloud-product-service:${IMAGE_TAG:-latest}
+    networks: [salescloud]
+    environment:
+      DB_URL: ${PRODUCT_DB_URL:?PRODUCT_DB_URL is required}
+      DB_USERNAME: ${DB_USERNAME:-postgres}
+      DB_PASSWORD_FILE: /run/secrets/db_password
+      EUREKA_URL: http://service-registry:8761/eureka/
+    secrets: [db_password]
+    deploy:
+      replicas: ${PRODUCT_REPLICAS:-2}
+      restart_policy: {condition: on-failure, delay: 5s, max_attempts: 3}
+      update_config: {parallelism: 1, order: start-first, failure_action: rollback}
+
+  sales-service:
+    image: ${ECR_REGISTRY:-local}/salescloud-sales-service:${IMAGE_TAG:-latest}
+    networks: [salescloud]
+    environment:
+      DB_URL: ${SALES_DB_URL:?SALES_DB_URL is required}
+      DB_USERNAME: ${DB_USERNAME:-postgres}
+      DB_PASSWORD_FILE: /run/secrets/db_password
+      EUREKA_URL: http://service-registry:8761/eureka/
+      AWS_REGION: ${AWS_REGION:-us-east-1}
+      AWS_SQS_QUEUE_URL: ${AWS_SQS_QUEUE_URL:-}
+    secrets: [db_password]
+    deploy:
+      replicas: ${SALES_REPLICAS:-2}
+      restart_policy: {condition: on-failure, delay: 5s, max_attempts: 3}
+      update_config: {parallelism: 1, order: start-first, failure_action: rollback}
+
+  api-gateway:
+    image: ${ECR_REGISTRY:-local}/salescloud-api-gateway:${IMAGE_TAG:-latest}
+    networks: [salescloud]
+    ports: ["8080:8080"]
+    environment:
+      EUREKA_URL: http://service-registry:8761/eureka/
+      GATEWAY_PROTECTED: ${GATEWAY_PROTECTED:-false}
+    deploy:
+      replicas: ${GATEWAY_REPLICAS:-2}
+      restart_policy: {condition: on-failure, delay: 5s, max_attempts: 3}
+      update_config: {parallelism: 1, order: start-first, failure_action: rollback}
+
+networks:
+  salescloud:
+    driver: overlay
+    attachable: true
+
+secrets:
+  db_password:
+    external: true

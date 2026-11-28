@@ -1,13 +1,13 @@
-# Guion de presentación (3-8 minutos)
+# Guion de presentación EP3 (3-8 minutos)
 
-1. Mostrar la arquitectura: gateway, Eureka, auth, product, sales y las tres bases PostgreSQL.
-2. Ejecutar `docker compose up --build` y mostrar Eureka con los servicios registrados.
-3. En Postman, crear y listar un producto desde `http://localhost:8080/products`.
-4. Actualizar y eliminar el producto; mostrar también `GET /products/999999` con respuesta 404.
-5. Registrar un usuario y probar login correcto e incorrecto.
-6. Crear una venta con el `productId` creado y mostrar el total persistido.
-7. Explicar brevemente `model`, `repository`, `service` y `controller`.
-8. Mostrar `mvn clean test package` y los cinco JAR generados.
-9. Mostrar el README y explicar cómo clonar y ejecutar el proyecto.
+1. Mostrar la arquitectura: API Gateway, Eureka, microservicios, PostgreSQL, SQS y Lambda.
+2. Ejecutar `docker compose up --build` y demostrar endpoints locales.
+3. Mostrar `docker stack services salescloud` y `docker node ls`.
+4. Ejecutar `docker service scale salescloud_sales-service=3` y verificar réplicas.
+5. Mostrar el workflow de GitHub Actions con build, test, push y despliegue.
+6. Mostrar la cola SQS y explicar el evento `SALE_CREATED`.
+7. Ejecutar un POST al endpoint de API Gateway y mostrar el log de Lambda consumidora.
+8. Explicar API Gateway, seguridad, DLQ y reintentos de SQS.
+9. Cerrar con el flujo completo y los criterios de escalabilidad, disponibilidad y mantenibilidad.
 
 La narración debe ser realizada por los estudiantes, con audio claro y sin ruido de fondo.

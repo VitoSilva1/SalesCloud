@@ -1,0 +1,68 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Transform: AWS::Serverless-2016-10-31
+Description: SalesCloud EP3 asynchronous sale processing
+
+Globals:
+  Function:
+    Runtime: python3.12
+    Timeout: 15
+    MemorySize: 256
+    Architectures: [x86_64]
+    Environment:
+      Variables:
+        LOG_LEVEL: INFO
+
+Resources:
+  SalesDeadLetterQueue:
+    Type: AWS::SQS::Queue
+    Properties:
+      MessageRetentionPeriod: 1209600
+
+  SalesQueue:
+    Type: AWS::SQS::Queue
+    Properties:
+      VisibilityTimeout: 60
+      RedrivePolicy:
+        deadLetterTargetArn: !GetAtt SalesDeadLetterQueue.Arn
+        maxReceiveCount: 3
+
+  PublishSaleFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: publish-sale/
+      Handler: app.handler
+      Policies:
+        - SQSSendMessagePolicy:
+            QueueName: !GetAtt SalesQueue.QueueName
+      Environment:
+        Variables:
+          QUEUE_URL: !Ref SalesQueue
+      Events:
+        PublishApi:
+          Type: Api
+          Properties:
+            Path: /sales/events
+            Method: post
+
+  ProcessSaleFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: process-sale/
+      Handler: app.handler
+      Policies:
+        - SQSPollerPolicy:
+            QueueName: !GetAtt SalesQueue.QueueName
+      Events:
+        SalesQueueEvent:
+          Type: SQS
+          Properties:
+            Queue: !GetAtt SalesQueue.Arn
+            BatchSize: 10
+            FunctionResponseTypes:
+              - ReportBatchItemFailures
+
+Outputs:
+  SalesQueueUrl:
+    Value: !Ref SalesQueue
+  PublishSaleApi:
+    Value: !Sub https://${ServerlessRestApi}.execute-api.${AWS::Region}.amazonaws.com/Prod/sales/events
