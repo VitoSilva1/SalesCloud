@@ -6,7 +6,7 @@ Estos scripts asumen que la terminal usa las credenciales temporales activas del
 
 ```bash
 export AWS_REGION=us-east-1
-export STACK_NAME=salescloud-ep3
+export STACK_NAME=salescloud
 ./infra/aws/provision-serverless.sh
 aws cloudformation describe-stacks --stack-name "$STACK_NAME" --query 'Stacks[0].Outputs'
 ```

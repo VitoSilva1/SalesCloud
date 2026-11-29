@@ -30,7 +30,7 @@ done
 ## 3. Serverless
 
 ```bash
-export STACK_NAME=salescloud-ep3
+export STACK_NAME=salescloud
 ./infra/aws/provision-serverless.sh
 aws cloudformation describe-stacks --stack-name "$STACK_NAME" --query 'Stacks[0].Outputs'
 ```

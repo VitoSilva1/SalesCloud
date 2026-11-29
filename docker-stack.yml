@@ -1,4 +1,20 @@
 services:
+  postgres:
+    image: postgres:16-alpine
+    networks: [salescloud]
+    environment:
+      POSTGRES_USER: ${DB_USERNAME:-postgres}
+      POSTGRES_PASSWORD_FILE: /run/secrets/db_password
+    secrets: [db_password]
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+      - ./infra/postgres/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    deploy:
+      replicas: 1
+      placement:
+        constraints: [node.role == manager]
+      restart_policy: {condition: on-failure, delay: 5s, max_attempts: 3}
+
   service-registry:
     image: ${ECR_REGISTRY:-local}/salescloud-service-registry:${IMAGE_TAG:-latest}
     networks: [salescloud]
@@ -12,13 +28,13 @@ services:
     image: ${ECR_REGISTRY:-local}/salescloud-auth-service:${IMAGE_TAG:-latest}
     networks: [salescloud]
     environment:
-      DB_URL: ${AUTH_DB_URL:?AUTH_DB_URL is required}
+      DB_URL: ${AUTH_DB_URL:-jdbc:postgresql://postgres:5432/db_auth}
       DB_USERNAME: ${DB_USERNAME:-postgres}
       DB_PASSWORD_FILE: /run/secrets/db_password
       EUREKA_URL: http://service-registry:8761/eureka/
     secrets: [db_password]
     deploy:
-      replicas: ${AUTH_REPLICAS:-2}
+      replicas: ${AUTH_REPLICAS:-1}
       restart_policy: {condition: on-failure, delay: 5s, max_attempts: 3}
       update_config: {parallelism: 1, order: start-first, failure_action: rollback}
 
@@ -26,13 +42,13 @@ services:
     image: ${ECR_REGISTRY:-local}/salescloud-product-service:${IMAGE_TAG:-latest}
     networks: [salescloud]
     environment:
-      DB_URL: ${PRODUCT_DB_URL:?PRODUCT_DB_URL is required}
+      DB_URL: ${PRODUCT_DB_URL:-jdbc:postgresql://postgres:5432/db_product}
       DB_USERNAME: ${DB_USERNAME:-postgres}
       DB_PASSWORD_FILE: /run/secrets/db_password
       EUREKA_URL: http://service-registry:8761/eureka/
     secrets: [db_password]
     deploy:
-      replicas: ${PRODUCT_REPLICAS:-2}
+      replicas: ${PRODUCT_REPLICAS:-1}
       restart_policy: {condition: on-failure, delay: 5s, max_attempts: 3}
       update_config: {parallelism: 1, order: start-first, failure_action: rollback}
 
@@ -40,7 +56,7 @@ services:
     image: ${ECR_REGISTRY:-local}/salescloud-sales-service:${IMAGE_TAG:-latest}
     networks: [salescloud]
     environment:
-      DB_URL: ${SALES_DB_URL:?SALES_DB_URL is required}
+      DB_URL: ${SALES_DB_URL:-jdbc:postgresql://postgres:5432/db_sales}
       DB_USERNAME: ${DB_USERNAME:-postgres}
       DB_PASSWORD_FILE: /run/secrets/db_password
       EUREKA_URL: http://service-registry:8761/eureka/
@@ -48,7 +64,7 @@ services:
       AWS_SQS_QUEUE_URL: ${AWS_SQS_QUEUE_URL:-}
     secrets: [db_password]
     deploy:
-      replicas: ${SALES_REPLICAS:-2}
+      replicas: ${SALES_REPLICAS:-1}
       restart_policy: {condition: on-failure, delay: 5s, max_attempts: 3}
       update_config: {parallelism: 1, order: start-first, failure_action: rollback}
 
@@ -60,7 +76,7 @@ services:
       EUREKA_URL: http://service-registry:8761/eureka/
       GATEWAY_PROTECTED: ${GATEWAY_PROTECTED:-false}
     deploy:
-      replicas: ${GATEWAY_REPLICAS:-2}
+      replicas: ${GATEWAY_REPLICAS:-1}
       restart_policy: {condition: on-failure, delay: 5s, max_attempts: 3}
       update_config: {parallelism: 1, order: start-first, failure_action: rollback}
 
@@ -68,6 +84,9 @@ networks:
   salescloud:
     driver: overlay
     attachable: true
+
+volumes:
+  postgres-data:
 
 secrets:
   db_password:

@@ -84,7 +84,7 @@ jobs:
           role-to-assume: ${{ secrets.AWS_DEPLOY_ROLE_ARN }}
           aws-region: ${{ env.AWS_REGION }}
       - name: Deploy serverless resources
-        run: sam deploy --template-file serverless/template.yaml --stack-name salescloud-ep3 --resolve-s3 --capabilities CAPABILITY_IAM --no-confirm-changeset --no-fail-on-empty-changeset
+        run: sam deploy --template-file serverless/template.yaml --stack-name salescloud --resolve-s3 --capabilities CAPABILITY_IAM --no-confirm-changeset --no-fail-on-empty-changeset
       - name: Deploy Swarm stack through SSM
         if: vars.SWARM_MANAGER_INSTANCE_ID != ''
         run: ./infra/aws/deploy-swarm.sh
