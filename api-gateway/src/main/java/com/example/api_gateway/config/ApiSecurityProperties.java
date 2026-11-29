@@ -7,7 +7,7 @@ import org.springframework.stereotype.Component;
 public class ApiSecurityProperties {
     private final boolean protectedMode;
 
-    public ApiSecurityProperties(@Value("${GATEWAY_PROTECTED:false}") boolean protectedMode) {
+    public ApiSecurityProperties(@Value("${app.gateway.protected:false}") boolean protectedMode) {
         this.protectedMode = protectedMode;
     }
 

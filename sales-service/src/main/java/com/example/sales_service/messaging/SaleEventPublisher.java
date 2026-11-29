@@ -24,8 +24,8 @@ public class SaleEventPublisher {
 
     public SaleEventPublisher(
             ObjectMapper objectMapper,
-            @Value("${AWS_SQS_QUEUE_URL:}") String queueUrl,
-            @Value("${AWS_REGION:us-east-1}") String region) {
+            @Value("${app.sqs.queue-url:}") String queueUrl,
+            @Value("${app.sqs.region:us-east-1}") String region) {
         this.objectMapper = objectMapper;
         this.queueUrl = queueUrl.trim();
         this.client = this.queueUrl.isBlank()
