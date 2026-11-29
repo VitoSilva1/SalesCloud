@@ -13,6 +13,11 @@ spring:
 server:
   port: ${SERVER_PORT:8083}
 
+app:
+  sqs:
+    queue-url: ${AWS_SQS_QUEUE_URL:}
+    region: ${AWS_REGION:us-east-1}
+
 eureka:
   client:
     service-url:

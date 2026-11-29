@@ -1,0 +1,8 @@
+{
+  "Records": [
+    {
+      "messageId": "example-message-id",
+      "body": "{\"eventType\":\"SALE_CREATED\",\"saleId\":42,\"customerId\":7,\"total\":12990}"
+    }
+  ]
+}
