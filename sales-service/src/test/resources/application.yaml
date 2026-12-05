@@ -7,6 +7,12 @@ spring:
   jpa:
     hibernate:
       ddl-auto: create-drop
+
+app:
+  sqs:
+    queue-url: ${AWS_SQS_QUEUE_URL:}
+    region: ${AWS_REGION:us-east-1}
+
 eureka:
   client:
     enabled: false

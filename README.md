@@ -18,6 +18,7 @@ Los servicios se registran en Eureka y el gateway usa balanceo mediante `lb://`.
 - Java 21
 - Maven 3.9+ o los `mvnw` incluidos
 - Docker Desktop y Docker Compose
+- AWS CLI y, para serverless, AWS SAM CLI
 
 ## Ejecución local recomendada
 
@@ -87,3 +88,17 @@ Ejemplo de venta:
 ## Git y evaluación
 
 La rama estable es `main`; se recomienda trabajar desde `develop` y usar ramas `feature/*`. Los comandos de Maven exigidos son `clean`, `test` y `package`. La colección de pruebas para Postman está en `docs/SalesCloud.postman_collection.json`.
+
+## Evaluación Parcial 3
+
+El proyecto incluye artefactos para Docker Swarm, CI/CD y AWS Academy:
+
+- `docker-stack.yml`: despliegue con imágenes de ECR, réplicas, red overlay y secretos Docker.
+- `infra/swarm/`: inicialización de manager, unión de workers y despliegue.
+- `.github/workflows/ci-cd.yml`: pruebas, publicación en ECR y despliegue serverless opcional.
+- `serverless/`: API Gateway, SQS, DLQ y funciones Lambda de publicación/procesamiento.
+- `infra/aws/`: scripts parametrizados para AWS Academy.
+- `docs/eft-runbook.md`: secuencia de ejecución y evidencias para el video individual.
+- `docs/eft-evidence-runbook.md`: guion de 5–15 minutos y matriz de evidencias de la EFT.
+
+El pipeline no se activa contra AWS hasta configurar `ENABLE_AWS_DEPLOY=true`, `AWS_DEPLOY_ROLE_ARN`, `AWS_REGION`, `ECR_REGISTRY` y el resto de secretos/variables en GitHub. No se deben guardar credenciales temporales de AWS Academy en el repositorio.
