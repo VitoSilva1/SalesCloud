@@ -98,6 +98,7 @@ El proyecto incluye artefactos para Docker Swarm, CI/CD y AWS Academy:
 - `.github/workflows/ci-cd.yml`: pruebas, publicación en ECR y despliegue serverless opcional.
 - `serverless/`: API Gateway, SQS, DLQ y funciones Lambda de publicación/procesamiento.
 - `infra/aws/`: scripts parametrizados para AWS Academy.
-- `docs/ep3-runbook.md`: secuencia de ejecución y evidencias para el video.
+- `docs/eft-runbook.md`: secuencia de ejecución y evidencias para el video individual.
+- `docs/eft-evidence-runbook.md`: guion de 5–15 minutos y matriz de evidencias de la EFT.
 
 El pipeline no se activa contra AWS hasta configurar `ENABLE_AWS_DEPLOY=true`, `AWS_DEPLOY_ROLE_ARN`, `AWS_REGION`, `ECR_REGISTRY` y el resto de secretos/variables en GitHub. No se deben guardar credenciales temporales de AWS Academy en el repositorio.
